@@ -1,0 +1,37 @@
+<#
+.SYNOPSIS
+Merges open pull requests in a GitHub repository.
+
+.DESCRIPTION
+Lists the open pull requests in the specified GitHub repository and merges
+each one using a merge commit. The head branch is deleted after merging.
+
+.PARAMETER User
+The GitHub username or organization that owns the repository.
+
+.PARAMETER Repository
+The name of the GitHub repository.
+
+.EXAMPLE
+.\Close-PullRequest.ps1 -User "octocat" -Repository "hello-world"
+
+Lists and merges the open pull requests in octocat/hello-world.
+
+.NOTES
+Requires GitHub CLI (gh) to be installed and authenticated. Requires
+PowerShell 7 or later for ForEach-Object -Parallel.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)]
+    [string]$User,
+
+    [Parameter(Mandatory)]
+    [string]$Repository
+)
+
+$userRepo = "$User/$Repository"
+
+@(gh pr list -R $userRepo --json number) | ConvertFrom-Json | ForEach-Object -Parallel {
+    gh pr merge $_.number -R $userRepo -m -d
+}
