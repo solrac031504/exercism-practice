@@ -33,5 +33,5 @@ param(
 $userRepo = "$User/$Repository"
 
 @(gh pr list -R $userRepo --json number) | ConvertFrom-Json | ForEach-Object -Parallel {
-    gh pr merge $_.number -R $userRepo -m -d
+    gh pr merge $_.number -R $using:userRepo -m -d
 }
